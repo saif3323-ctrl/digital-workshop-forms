@@ -23,7 +23,7 @@ header p.sub{margin:8px 0 0;color:#c9d3ec;font-size:16px}
   <div class="wrap">
     <p class="eyebrow">ورشة التحول الرقمي · تطبيق مباشر</p>
     <h1>لنجرّب معًا: أول نموذج إلكتروني</h1>
-    <p class="sub">نموذج تجريبي لطلب إجازة. الردود تظهر في الجدول المجاور، ولا تُرسل إلى أي جهة خارجية.</p>
+    <p class="sub">نموذج تجريبي لطلب إجازة. الردود تظهر في الجدول المجاور. زر «إرسال للمسؤول» يفتح بريدك برسالة جاهزة، ولا يُرسل شيء تلقائيًا.</p>
   </div>
 </header>
 
@@ -52,7 +52,7 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
   <div class="steps" aria-label="خطوات التجربة">
     <div class="card step done" id="s1"><div class="dot">1</div><div><b>أنشئ نموذجًا بثلاثة أسئلة</b><span>جاهز: النموذج أمامك</span></div></div>
     <div class="card step" id="s2"><div class="dot">2</div><div><b>اجعل الأسئلة المهمة إلزامية</b><span>جرّب الإرسال والحقول فارغة</span></div></div>
-    <div class="card step" id="s3"><div class="dot">3</div><div><b>شارك الرابط مع زميلك</b><span>اضغط «نسخ رابط النموذج»</span></div></div>
+    <div class="card step" id="s3"><div class="dot">3</div><div><b>أرسل الطلب لمسؤولك المباشر</b><span>اضغط «إرسال للمسؤول»</span></div></div>
     <div class="card step" id="s4"><div class="dot">4</div><div><b>راقب وصول البيانات</b><span>أرسل طلبًا وشاهد الجدول</span></div></div>
   </div>
   <div class="progress" aria-hidden="true"><i id="bar"></i></div>
@@ -74,8 +74,6 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
       .primary:hover{background:#1b2c57}
       .ghost{background:transparent;color:var(--navy);border:2px solid var(--line)}
       .ghost:hover{border-color:var(--navy)}
-      .linkbox{margin-top:16px;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:13px;color:var(--mute);word-break:break-all;display:none}
-      .linkbox.on{display:block}
       .note{margin-top:14px;font-size:14px;color:var(--ok);font-weight:600;min-height:22px}
       </style>
       <h2 id="ft">نموذج طلب إجازة (تجريبي)</h2>
@@ -102,12 +100,16 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
           <input id="q-days" type="number" min="1" max="60" inputmode="numeric" placeholder="من 1 إلى 60">
           <div class="err" id="e-days">يرجى إدخال عدد أيام صحيح من 1 إلى 60.</div>
         </div>
+        <div class="fld" id="w-boss">
+          <label for="q-boss">بريد المسؤول المباشر <span style="font-weight:400;color:var(--mute)">(لزر الإرسال للمسؤول)</span></label>
+          <input id="q-boss" type="email" maxlength="80" autocomplete="off" placeholder="name@example.gov.om" dir="ltr" style="text-align:right">
+          <div class="err" id="e-boss">يرجى كتابة بريد إلكتروني صحيح للمسؤول.</div>
+        </div>
         <div class="row">
           <button class="primary" type="submit">إرسال الطلب</button>
-          <button class="ghost" type="button" id="copy">نسخ رابط النموذج</button>
+          <button class="ghost" type="button" id="mail">إرسال للمسؤول</button>
         </div>
-        <div class="linkbox" id="linkbox"></div>
-        <div class="note" id="note" role="status"></div>
+                <div class="note" id="note" role="status"></div>
       </form>
     </section>
 
@@ -162,7 +164,7 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
     var c=0;
     for(var k=1;k<=4;k++){var el=$('s'+k); el.classList.toggle('done',!!done[k]); if(done[k]) c++;}
     $('s2').querySelector('span').textContent=done[2]?'تم: الأسئلة الإلزامية تعمل':'جرّب الإرسال والحقول فارغة';
-    $('s3').querySelector('span').textContent=done[3]?'تم: الرابط جاهز للمشاركة':'اضغط «نسخ رابط النموذج»';
+    $('s3').querySelector('span').textContent=done[3]?'تم: فُتحت رسالة الموافقة المبدئية':'اضغط «إرسال للمسؤول»';
     $('s4').querySelector('span').textContent=done[4]?'تم: وصل الطلب إلى الجدول':'أرسل طلبًا وشاهد الجدول';
     $('bar').style.width=(c/4*100)+'%';
   }
@@ -197,15 +199,19 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
     rows.push({name:name,type:type,days:days,at:Date.now()}); rows=rows.slice(-200); save();
     done[4]=true; paint(); render(); $('f').reset(); say('تم إرسال الطلب، وظهر في الجدول تلقائيًا.');
   });
-  [['q-name','w-name'],['q-type','w-type'],['q-days','w-days']].forEach(function(p){
+  [['q-name','w-name'],['q-type','w-type'],['q-days','w-days'],['q-boss','w-boss']].forEach(function(p){
     $(p[0]).addEventListener('input',function(){setBad(p[1],false)});
   });
-  $('copy').addEventListener('click',function(){
-    var url=location.href.split('#')[0], box=$('linkbox');
-    box.textContent='رابط النموذج: '+url; box.classList.add('on');
+  $('mail').addEventListener('click',function(){
+    var name=$('q-name').value.trim().slice(0,60), type=$('q-type').value, days=parseInt($('q-days').value,10), boss=$('q-boss').value.trim();
+    var okN=name.length>0, okT=!!type, okD=days>=1&&days<=60, okB=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(boss);
+    setBad('w-name',!okN); setBad('w-type',!okT); setBad('w-days',!okD); setBad('w-boss',!okB);
+    done[2]=true;
+    if(!(okN&&okT&&okD&&okB)){paint(); say('أكمل بيانات الطلب وبريد المسؤول أولًا.',true); return;}
+    var body='السلام عليكم ورحمة الله،\n\nأرجو التكرم بالموافقة المبدئية على طلب الإجازة التالي:\n- الموظف: '+name+'\n- نوع الإجازة: '+type+'\n- عدد الأيام: '+days+'\n\nوتقبلوا فائق الاحترام.';
     done[3]=true; paint();
-    try{navigator.clipboard.writeText(url).then(function(){say('تم نسخ الرابط. أرسله لزميلك لتجربته.')},function(){say('انسخ الرابط الظاهر أسفل الأزرار يدويًا.')})}
-    catch(e){say('انسخ الرابط الظاهر أسفل الأزرار يدويًا.')}
+    say('فُتحت رسالة بريد جاهزة. راجعها ثم اضغط إرسال من برنامج البريد.');
+    location.href='mailto:'+encodeURIComponent(boss).replace('%40','@')+'?subject='+encodeURIComponent('طلب موافقة مبدئية على إجازة - '+name)+'&body='+encodeURIComponent(body);
   });
   $('clear').addEventListener('click',function(){rows=[];save();done[4]=false;paint();render();say('')});
   try{var sv=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(sv)){rows=sv.slice(0,200).filter(function(r){return r&&typeof r.days==='number'}); if(rows.length) done[4]=true;}}catch(e){}
