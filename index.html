@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تجربة عملية: أول نموذج إلكتروني</title>
+<style>
+:root{--navy:#24386d;--coral:#ea4f4a;--teal:#007a85;--amber:#f9ad0c;--bg:#f6f7fb;--card:#fdfdff;--mute:#4f5b78;--line:#e1e6f2;--ok:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#f6f7fb;padding:28px 20px 56px}
+.wrap{max-width:1100px;margin:0 auto}
+header p.eyebrow{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--amber)}
+header h1{margin:0;font-size:30px;line-height:1.3;font-weight:700}
+header p.sub{margin:8px 0 0;color:#c9d3ec;font-size:16px}
+</style>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">ورشة التحول الرقمي · تطبيق مباشر</p>
+    <h1>لنجرّب معًا: أول نموذج إلكتروني</h1>
+    <p class="sub">نموذج تجريبي لطلب إجازة. الردود تظهر في الجدول المجاور، ولا تُرسل إلى أي جهة خارجية.</p>
+  </div>
+</header>
+
+<style>
+main{max-width:1100px;margin:-32px auto 40px;padding:0 20px}
+.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(36,56,109,.08)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:16px;border-top:6px solid var(--navy)}
+.step:nth-child(2){border-top-color:var(--coral)}
+.step:nth-child(3){border-top-color:var(--teal)}
+.step:nth-child(4){border-top-color:var(--amber)}
+.dot{flex:none;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--mute);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.step.done .dot{background:var(--ok);color:#fff}
+.step b{display:block;font-size:16px;line-height:1.4}
+.step span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.step.done span{color:var(--ok);font-weight:600}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 24px}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media (max-width:860px){.steps{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+h2{margin:0 0 4px;font-size:22px;line-height:1.3}
+.hint{margin:0 0 18px;color:var(--mute);font-size:14px}
+</style>
+<main>
+  <div class="steps" aria-label="خطوات التجربة">
+    <div class="card step done" id="s1"><div class="dot">1</div><div><b>أنشئ نموذجًا بثلاثة أسئلة</b><span>جاهز: النموذج أمامك</span></div></div>
+    <div class="card step" id="s2"><div class="dot">2</div><div><b>اجعل الأسئلة المهمة إلزامية</b><span>جرّب الإرسال والحقول فارغة</span></div></div>
+    <div class="card step" id="s3"><div class="dot">3</div><div><b>شارك الرابط مع زميلك</b><span>اضغط «نسخ رابط النموذج»</span></div></div>
+    <div class="card step" id="s4"><div class="dot">4</div><div><b>راقب وصول البيانات</b><span>أرسل طلبًا وشاهد الجدول</span></div></div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="ft">
+      <style>
+      .fld{margin-bottom:18px}
+      label{display:block;font-weight:600;margin-bottom:6px;font-size:16px}
+      .req{color:var(--coral);margin-inline-start:4px}
+      input,select{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--navy)}
+      input:focus,select:focus{outline:3px solid #b8d9dd;border-color:var(--teal)}
+      .fld.bad input,.fld.bad select{border-color:var(--coral)}
+      .err{display:none;color:#b3261e;font-size:14px;margin-top:4px;font-weight:500}
+      .fld.bad .err{display:block}
+      .row{display:flex;gap:10px;flex-wrap:wrap}
+      button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+      .primary{background:var(--navy);color:#fff}
+      .primary:hover{background:#1b2c57}
+      .ghost{background:transparent;color:var(--navy);border:2px solid var(--line)}
+      .ghost:hover{border-color:var(--navy)}
+      .linkbox{margin-top:16px;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:13px;color:var(--mute);word-break:break-all;display:none}
+      .linkbox.on{display:block}
+      .note{margin-top:14px;font-size:14px;color:var(--ok);font-weight:600;min-height:22px}
+      </style>
+      <h2 id="ft">نموذج طلب إجازة (تجريبي)</h2>
+      <p class="hint">الحقول المعلّمة بنجمة <span class="req">*</span> إلزامية.</p>
+      <form id="f" novalidate>
+        <div class="fld" id="w-name">
+          <label for="q-name">اسم الموظف<span class="req">*</span></label>
+          <input id="q-name" type="text" maxlength="60" autocomplete="off" placeholder="مثال: أحمد بن سالم">
+          <div class="err" id="e-name">يرجى كتابة اسم الموظف.</div>
+        </div>
+        <div class="fld" id="w-type">
+          <label for="q-type">نوع الإجازة<span class="req">*</span></label>
+          <select id="q-type">
+            <option value="">اختر نوع الإجازة</option>
+            <option>إجازة سنوية</option>
+            <option>إجازة مرضية</option>
+            <option>إجازة اضطرارية</option>
+            <option>إجازة دراسية</option>
+          </select>
+          <div class="err">يرجى اختيار نوع الإجازة.</div>
+        </div>
+        <div class="fld" id="w-days">
+          <label for="q-days">عدد الأيام<span class="req">*</span></label>
+          <input id="q-days" type="number" min="1" max="60" inputmode="numeric" placeholder="من 1 إلى 60">
+          <div class="err" id="e-days">يرجى إدخال عدد أيام صحيح من 1 إلى 60.</div>
+        </div>
+        <div class="row">
+          <button class="primary" type="submit">إرسال الطلب</button>
+          <button class="ghost" type="button" id="copy">نسخ رابط النموذج</button>
+        </div>
+        <div class="linkbox" id="linkbox"></div>
+        <div class="note" id="note" role="status"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="rt">
+      <style>
+      .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}
+      @media (max-width:520px){.stats{grid-template-columns:1fr 1fr}}
+      .stat{background:var(--bg);border-radius:14px;padding:12px 16px}
+      .stat b{display:block;font-size:26px;line-height:1.2}
+      .stat.paid b{color:var(--ok)}.stat.unpaid b{color:#b3261e}.stat.todo b{color:#8a5a00}
+      .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line)}
+      .tag.ok{background:#dff1e7;color:var(--ok)}.tag.no{background:#fde4e2;color:#b3261e}.tag.part{background:#fff0cc;color:#8a5a00}
+      .stat span{font-size:14px;color:var(--mute)}
+      .tw{overflow-x:auto}
+      table{width:100%;border-collapse:collapse;font-size:15px}
+      th{background:var(--navy);color:#f6f7fb;text-align:right;padding:10px 12px;font-weight:600;white-space:nowrap}
+      th:first-child{border-top-right-radius:10px}th:last-child{border-top-left-radius:10px}
+      td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+      tr.new td{animation:flash 1.6s}
+      @keyframes flash{from{background:#fff3cf}to{background:transparent}}
+      .empty{padding:28px 12px;text-align:center;color:var(--mute)}
+      .tools{margin-top:14px;display:flex;justify-content:flex-end}
+      .mode{display:inline-block;font-size:13px;padding:4px 12px;border-radius:99px;background:var(--line);color:var(--mute);font-weight:600;margin:0 0 12px}
+      .mode.on{background:#dff1e7;color:var(--ok)}
+      tr.mine td{background:#eef7f8;font-weight:600}
+      </style>
+      <h2 id="rt">جدول الطلبات</h2>
+      <p class="hint">يتحدث تلقائيًا مع كل رد جديد، دون نسخ أو إدخال يدوي.</p>
+      <p class="mode" id="mode"></p>
+      <div class="stats">
+        <div class="stat"><b id="n-count">0</b><span>عدد الطلبات</span></div>
+        <div class="stat paid"><b id="n-annual">0</b><span>إجازة سنوية</span></div>
+        <div class="stat unpaid"><b id="n-sick">0</b><span>إجازة مرضية</span></div>
+        <div class="stat todo"><b id="n-days">0</b><span>إجمالي الأيام</span></div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>#</th><th>اسم الموظف</th><th>نوع الإجازة</th><th>عدد الأيام</th><th>وقت التقديم</th></tr></thead>
+          <tbody id="rows"><tr id="empty"><td class="empty" colspan="5">لا توجد طلبات بعد. أرسل أول طلب من النموذج.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="tools"><button class="ghost" type="button" id="clear">مسح الطلبات</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var KEY='leave-demo-v1', rows=[], done={1:true,2:false,3:false,4:false};
+  function paint(){
+    var c=0;
+    for(var k=1;k<=4;k++){var el=$('s'+k); el.classList.toggle('done',!!done[k]); if(done[k]) c++;}
+    $('s2').querySelector('span').textContent=done[2]?'تم: الأسئلة الإلزامية تعمل':'جرّب الإرسال والحقول فارغة';
+    $('s3').querySelector('span').textContent=done[3]?'تم: الرابط جاهز للمشاركة':'اضغط «نسخ رابط النموذج»';
+    $('s4').querySelector('span').textContent=done[4]?'تم: وصل الطلب إلى الجدول':'أرسل طلبًا وشاهد الجدول';
+    $('bar').style.width=(c/4*100)+'%';
+  }
+  function fmt(ts){try{return new Date(ts).toLocaleTimeString('ar-OM',{hour:'2-digit',minute:'2-digit',numberingSystem:'latn'})}catch(e){return new Date(ts).toTimeString().slice(0,5)}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+  function render(){
+    var body=$('rows'), annual=0, sick=0, days=0;
+    body.textContent='';
+    if(!rows.length){
+      var tr=document.createElement('tr'), td=document.createElement('td');
+      td.className='empty'; td.colSpan=5; td.textContent='لا توجد طلبات بعد. أرسل أول طلب من النموذج.'; tr.appendChild(td); body.appendChild(tr);
+    }
+    rows.forEach(function(r,i){
+      if(r.type==='إجازة سنوية') annual++; else if(r.type==='إجازة مرضية') sick++;
+      days+=r.days;
+      var tr=document.createElement('tr');
+      [i+1,r.name,r.type,r.days,fmt(r.at)].forEach(function(v){var c=document.createElement('td'); c.textContent=v; tr.appendChild(c)});
+      body.appendChild(tr);
+    });
+    $('n-count').textContent=rows.length; $('n-annual').textContent=annual; $('n-sick').textContent=sick; $('n-days').textContent=days;
+  }
+  function setBad(id,bad){$(id).classList.toggle('bad',bad)}
+  function say(msg,bad){var n=$('note'); n.style.color=bad?'#b3261e':''; n.textContent=msg}
+  $('mode').textContent='يعمل دون إنترنت: البيانات تُحفظ على هذا الجهاز فقط';
+  $('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=$('q-name').value.trim().slice(0,60), type=$('q-type').value, days=parseInt($('q-days').value,10);
+    var okN=name.length>0, okT=!!type, okD=days>=1&&days<=60;
+    setBad('w-name',!okN); setBad('w-type',!okT); setBad('w-days',!okD);
+    done[2]=true;
+    if(!(okN&&okT&&okD)){paint(); say('لم يُرسل النموذج: أكمل الحقول الإلزامية أولًا.',true); return;}
+    rows.push({name:name,type:type,days:days,at:Date.now()}); rows=rows.slice(-200); save();
+    done[4]=true; paint(); render(); $('f').reset(); say('تم إرسال الطلب، وظهر في الجدول تلقائيًا.');
+  });
+  [['q-name','w-name'],['q-type','w-type'],['q-days','w-days']].forEach(function(p){
+    $(p[0]).addEventListener('input',function(){setBad(p[1],false)});
+  });
+  $('copy').addEventListener('click',function(){
+    var url=location.href.split('#')[0], box=$('linkbox');
+    box.textContent='رابط النموذج: '+url; box.classList.add('on');
+    done[3]=true; paint();
+    try{navigator.clipboard.writeText(url).then(function(){say('تم نسخ الرابط. أرسله لزميلك لتجربته.')},function(){say('انسخ الرابط الظاهر أسفل الأزرار يدويًا.')})}
+    catch(e){say('انسخ الرابط الظاهر أسفل الأزرار يدويًا.')}
+  });
+  $('clear').addEventListener('click',function(){rows=[];save();done[4]=false;paint();render();say('')});
+  try{var sv=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(sv)){rows=sv.slice(0,200).filter(function(r){return r&&typeof r.days==='number'}); if(rows.length) done[4]=true;}}catch(e){}
+  paint(); render();
+})();
+</script>
+</body>
+</html>
