@@ -120,6 +120,8 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
       .stat{background:var(--bg);border-radius:14px;padding:12px 16px}
       .stat b{display:block;font-size:26px;line-height:1.2}
       .stat.paid b{color:var(--ok)}.stat.unpaid b{color:#b3261e}.stat.todo b{color:#8a5a00}
+      .st{font:inherit;font-size:13px;font-weight:600;padding:4px 8px;border-radius:99px;border:1.5px solid var(--line);background:#fff0cc;color:#8a5a00;cursor:pointer}
+      .st.ok{background:#dff1e7;color:var(--ok)}.st.no{background:#fde4e2;color:#b3261e}
       .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line)}
       .tag.ok{background:#dff1e7;color:var(--ok)}.tag.no{background:#fde4e2;color:#b3261e}.tag.part{background:#fff0cc;color:#8a5a00}
       .stat span{font-size:14px;color:var(--mute)}
@@ -147,7 +149,7 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
       </div>
       <div class="tw">
         <table>
-          <thead><tr><th>#</th><th>اسم الموظف</th><th>نوع الإجازة</th><th>عدد الأيام</th><th>وقت التقديم</th></tr></thead>
+          <thead><tr><th>#</th><th>اسم الموظف</th><th>نوع الإجازة</th><th>عدد الأيام</th><th>وقت التقديم</th><th>حالة الطلب</th></tr></thead>
           <tbody id="rows"><tr id="empty"><td class="empty" colspan="5">لا توجد طلبات بعد. أرسل أول طلب من النموذج.</td></tr></tbody>
         </table>
       </div>
@@ -170,18 +172,25 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
   }
   function fmt(ts){try{return new Date(ts).toLocaleTimeString('ar-OM',{hour:'2-digit',minute:'2-digit',numberingSystem:'latn'})}catch(e){return new Date(ts).toTimeString().slice(0,5)}}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+  var STATUS=['بانتظار الموافقة','موافق','مرفوض'];
+  function stCls(v){return v==='موافق'?'ok':v==='مرفوض'?'no':'wait'}
   function render(){
     var body=$('rows'), annual=0, sick=0, days=0;
     body.textContent='';
     if(!rows.length){
       var tr=document.createElement('tr'), td=document.createElement('td');
-      td.className='empty'; td.colSpan=5; td.textContent='لا توجد طلبات بعد. أرسل أول طلب من النموذج.'; tr.appendChild(td); body.appendChild(tr);
+      td.className='empty'; td.colSpan=6; td.textContent='لا توجد طلبات بعد. أرسل أول طلب من النموذج.'; tr.appendChild(td); body.appendChild(tr);
     }
     rows.forEach(function(r,i){
       if(r.type==='إجازة سنوية') annual++; else if(r.type==='إجازة مرضية') sick++;
       days+=r.days;
       var tr=document.createElement('tr');
       [i+1,r.name,r.type,r.days,fmt(r.at)].forEach(function(v){var c=document.createElement('td'); c.textContent=v; tr.appendChild(c)});
+      var sc=document.createElement('td'), sel=document.createElement('select');
+      sel.className='st '+stCls(r.status); sel.setAttribute('aria-label','حالة الطلب');
+      STATUS.forEach(function(o){var op=document.createElement('option'); op.textContent=o; if(o===r.status) op.selected=true; sel.appendChild(op)});
+      sel.addEventListener('change',function(){r.status=sel.value; sel.className='st '+stCls(r.status); save()});
+      sc.appendChild(sel); tr.appendChild(sc);
       body.appendChild(tr);
     });
     $('n-count').textContent=rows.length; $('n-annual').textContent=annual; $('n-sick').textContent=sick; $('n-days').textContent=days;
@@ -196,7 +205,7 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
     setBad('w-name',!okN); setBad('w-type',!okT); setBad('w-days',!okD);
     done[2]=true;
     if(!(okN&&okT&&okD)){paint(); say('لم يُرسل النموذج: أكمل الحقول الإلزامية أولًا.',true); return;}
-    rows.push({name:name,type:type,days:days,at:Date.now()}); rows=rows.slice(-200); save();
+    rows.push({name:name,type:type,days:days,at:Date.now(),status:STATUS[0]}); rows=rows.slice(-200); save();
     done[4]=true; paint(); render(); $('f').reset(); say('تم إرسال الطلب، وظهر في الجدول تلقائيًا.');
   });
   [['q-name','w-name'],['q-type','w-type'],['q-days','w-days'],['q-boss','w-boss']].forEach(function(p){
@@ -214,7 +223,7 @@ h2{margin:0 0 4px;font-size:22px;line-height:1.3}
     location.href='mailto:'+encodeURIComponent(boss).replace('%40','@')+'?subject='+encodeURIComponent('طلب موافقة مبدئية على إجازة - '+name)+'&body='+encodeURIComponent(body);
   });
   $('clear').addEventListener('click',function(){rows=[];save();done[4]=false;paint();render();say('')});
-  try{var sv=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(sv)){rows=sv.slice(0,200).filter(function(r){return r&&typeof r.days==='number'}); if(rows.length) done[4]=true;}}catch(e){}
+  try{var sv=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(sv)){rows=sv.slice(0,200).filter(function(r){return r&&typeof r.days==='number'}); rows.forEach(function(r){if(STATUS.indexOf(r.status)<0) r.status=STATUS[0]}); if(rows.length) done[4]=true;}}catch(e){}
   paint(); render();
 })();
 </script>
